@@ -6,6 +6,8 @@ import { Drum } from './drum.js';
 import { celebrate } from './celebrate.js';
 import { THEMES, THEME_ORDER, getTheme, DEFAULT_THEME } from './themes.js';
 import { qrSvg } from './qr.js';
+import { createMusic } from './music.js';
+import { TICO_TICO, FANFARE } from './tunes.js';
 
 const $ = (id) => document.getElementById(id);
 const KEY = 'vinlotteri.v4';
@@ -15,6 +17,8 @@ const SPIN_MS = reduceMotion ? 150 : 2200;
 
 let state = load();
 let busy = false;
+
+const music = createMusic(TICO_TICO, FANFARE);
 
 let theme = loadTheme();
 const drum = new Drum($('drum'), { reduceMotion, theme });
@@ -38,6 +42,14 @@ function loadTheme() {
   } catch {
     return DEFAULT_THEME;
   }
+}
+
+/** Background music, off on every page load: browsers only allow sound after a click anyway. */
+function setSound(on) {
+  if (on) music.start();
+  music.setMuted(!on);
+  $('soundBtn').setAttribute('aria-pressed', String(on));
+  $('soundBtn').setAttribute('aria-label', on ? 'Slå av musikken' : 'Slå på musikken');
 }
 
 function applyTheme(id) {
@@ -180,6 +192,7 @@ async function start() {
   await new Promise((r) => setTimeout(r, SPIN_MS));
   const result = draw(state);
   await drum.release(result.number);
+  music.fanfare();
   state = result.state;
   save();
   busy = false;
@@ -209,6 +222,7 @@ function confirmDialog(text, yes = 'Ja') {
 
 // Events.
 $('start').addEventListener('click', start);
+$('soundBtn').addEventListener('click', () => setSound(music.muted));
 
 $('undo').addEventListener('click', () => {
   if (busy || !state.drawn.length) return;

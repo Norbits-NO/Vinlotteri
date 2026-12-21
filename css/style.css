@@ -221,3 +221,8 @@ dialog .check { display: flex; align-items: center; gap: 10px; margin-top: 16px;
 @media (prefers-reduced-motion: reduce) {
   .digits.pop span, .digits.win span::after { animation: none; }
 }
+
+/* Sound toggle: speaker with waves when on, a cross when off. */
+#soundBtn .cross { display: none; }
+#soundBtn[aria-pressed="false"] .wave { display: none; }
+#soundBtn[aria-pressed="false"] .cross { display: inline; }
